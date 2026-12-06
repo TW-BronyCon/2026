@@ -1,6 +1,9 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended", "schedule:monthly"],
+  "constraints": {
+    "npm": "^11.0.0"
+  },
   "prConcurrentLimit": 0,
   "prHourlyLimit": 0,
   "automergeType": "pr",
