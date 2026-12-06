@@ -2,7 +2,7 @@ name: Deploy 2026 to GitHub Pages
 
 on:
   push:
-    branches: [deploy/year-path]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -24,6 +24,7 @@ jobs:
         with:
           node-version-file: .node-version
           cache: npm
+          cache-dependency-path: package-lock.json
       - run: npm ci
       - name: Generate static site with Discord staff data
         run: |

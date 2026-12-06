@@ -75,7 +75,7 @@ npm run preview
   with `NUXT_APP_BASE_URL` unset, then `npx wrangler deploy` on the primary
   branch or `npx wrangler preview` on other branches. Static output is in
   `.output/public`.
-- **GitHub Pages production archive (`deploy/year-path`):** The workflow runs
+- **GitHub Pages production archive (`main`):** The workflow runs
   `npm run generate` with base path `/2026/`. Set `DISCORD_BOT_TOKEN` and
   `DISCORD_GUILD_ID` as repository Actions secrets.
   Nuxt Sitemap prerenders `/sitemap.xml` for this production base path only.
