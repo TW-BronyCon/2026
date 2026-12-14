@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, onMounted, useTemplateRef } from "vue";
 import crewData from "~/content/crew.json";
 
-const assetPath = useAssetPath();
+const defaultAvatar = useAssetPath()("/img/default-avatar.avif");
+const avatars = useTemplateRef<HTMLImageElement[]>("avatars");
 const { t, locale } = useI18n();
 const groupLocale = computed(() => (locale.value === "en" ? "en" : "zh"));
 
@@ -24,6 +25,21 @@ interface CrewGroup {
 }
 
 const crewGroups: CrewGroup[] = crewData;
+
+function showDefaultAvatar(image: HTMLImageElement) {
+  if (image.getAttribute("src") !== defaultAvatar) image.src = defaultAvatar;
+}
+
+function handleAvatarError(event: Event) {
+  showDefaultAvatar(event.currentTarget as HTMLImageElement);
+}
+
+onMounted(() => {
+  // An SSR portrait can fail before Vue attaches the error listener.
+  for (const image of avatars.value ?? []) {
+    if (image.complete && image.naturalWidth === 0) showDefaultAvatar(image);
+  }
+});
 
 usePageSeo({
   title: () => t("crewPage.title"),
@@ -72,12 +88,14 @@ usePageSeo({
               >
                 <div class="avatar-halo">
                   <img
-                    :src="
-                      assetPath(member.avatar ?? '/img/default-avatar.avif')
-                    "
+                    ref="avatars"
+                    :src="member.avatar ?? defaultAvatar"
                     alt=""
+                    width="90"
+                    height="90"
                     class="avatar-image"
                     loading="lazy"
+                    @error="handleAvatarError"
                   />
                 </div>
 

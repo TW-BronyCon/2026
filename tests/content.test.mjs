@@ -53,7 +53,6 @@ test("archived crew keeps the public credits and adds VAC as a volunteer", async
     ],
   );
 
-  const assets = new Set(["/img/default-avatar.avif"]);
   for (const group of roster) {
     assert.deepEqual(Object.keys(group).sort(), ["groupName", "members"]);
     for (const member of group.members) {
@@ -61,16 +60,30 @@ test("archived crew keeps the public credits and adds VAC as a volunteer", async
         assert.deepEqual(member, { name: "VAC" });
       } else {
         assert.deepEqual(Object.keys(member).sort(), ["avatar", "name"]);
-        assert.match(member.avatar, /^\/img\/avatar\/crew\/[^/]+\.png$/);
-        assets.add(member.avatar);
+        assert.match(
+          member.avatar,
+          /^https:\/\/crew\.twbronycon\.org\/avatars\/[a-f0-9]{64}\.webp$/,
+        );
       }
     }
   }
-  await Promise.all(
-    [...assets].map((path) =>
-      access(new URL(`../public${path}`, import.meta.url)),
+  await access(new URL("../public/img/default-avatar.avif", import.meta.url));
+});
+
+test("the archived crew export records a traceable, pinned source", async () => {
+  const { commit, ...source } = JSON.parse(
+    await readFile(
+      new URL("../app/content/crew.source.json", import.meta.url),
+      "utf8",
     ),
   );
+  assert.deepEqual(source, {
+    year: 2026,
+    schemaVersion: 1,
+    repository: "TW-BronyCon/mane-roster",
+    path: "exports/2026.json",
+  });
+  assert.match(commit, /^[a-f0-9]{40}$/);
 });
 
 test("frontmatter preserves body, first-colon values and quote policies", () => {
