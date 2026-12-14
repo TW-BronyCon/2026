@@ -99,14 +99,18 @@ their own share images, such as news and event posters, still use those images.
 `app/content/crew.json` preserves the names, groups and ordering from the
 public [Traditional Chinese](https://twbronycon.org/2026/crew/) and
 [English](https://twbronycon.org/2026/en/crew/) crew pages as of December 15,
-2026, with VAC added to Volunteers. Existing portraits are byte-for-byte
-copies of the images served by the production archive. They are stored in
-`public/img/avatar/crew/`; VAC uses the site’s default avatar.
+2026, with VAC added to Volunteers. It is a checked-in copy of the approved
+2026 Mane Roster export. `app/content/crew.source.json` records the repository,
+export path, full source commit and schema version. Maintainers with access to
+the private source repository can compare that pinned export against the copy.
 
-The roster contains bilingual group names, public display names and optional
-year-local avatar paths. To correct a credit, edit the checked-in roster;
-development, builds and CI no longer sync staff data or require Discord
-credentials.
+Browsers load the versioned WebP portraits directly from
+`https://crew.twbronycon.org/avatars/`. VAC and any failed portrait use the
+site’s local default. The build does not fetch the roster or portraits and
+does not require Discord credentials.
+
+To correct a credit, coordinate a reviewed update in Mane Roster, verify any
+new portrait URLs, and update the checked-in export and source record together.
 
 ## Shared page code
 
