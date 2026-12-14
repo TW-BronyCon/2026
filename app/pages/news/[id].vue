@@ -7,7 +7,6 @@ import {
   renderMarkdownWithAttachments,
 } from "~/utils/markdown";
 import { formatNewsDate } from "~/utils/date";
-import { toSiteImageUrl } from "~/utils/site";
 
 const { t, locale } = useI18n();
 const route = useRoute();
@@ -93,16 +92,10 @@ const pageDesc = computed(() =>
     : t("news.notFound.message"),
 );
 
-const pageImage = computed(() => {
-  const firstImg = parsed.value.images[0];
-  const img = firstImg ? firstImg.src : null;
-  return toSiteImageUrl(img);
-});
-
 usePageSeo({
   title: pageTitle,
   description: pageDesc,
-  image: pageImage,
+  image: () => parsed.value.images[0]?.src,
   originalImageSize: true,
 });
 </script>

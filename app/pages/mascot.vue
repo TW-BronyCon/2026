@@ -1,8 +1,7 @@
 <script setup lang="ts">
-const assetPath = useAssetPath();
 import { ref, computed } from "vue";
-import { SITE_ORIGIN } from "~/utils/site";
 
+const assetPath = useAssetPath();
 const { t } = useI18n();
 
 definePageMeta({
@@ -23,7 +22,7 @@ const paletteColors = [
 usePageSeo({
   title: () => t("mascotPage.title"),
   description: () => t("mascotPage.conceptDesc"),
-  image: `${SITE_ORIGIN}/img/mascot.avif`,
+  image: currentImage,
   originalImageSize: true,
 });
 </script>

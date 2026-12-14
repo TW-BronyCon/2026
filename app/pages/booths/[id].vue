@@ -2,7 +2,6 @@
 import { ref, computed } from "vue";
 import { useRoute } from "vue-router";
 import { booths } from "~/data/boothData";
-import { toSiteImageUrl } from "~/utils/site";
 
 const assetPath = useAssetPath();
 const { t, locale } = useI18n();
@@ -41,14 +40,10 @@ const pageDesc = computed(() =>
     : t("booth.notFound.message"),
 );
 
-const pageImage = computed(() =>
-  toSiteImageUrl(boothImages.value[0] || currentImage.value),
-);
-
 usePageSeo({
   title: pageTitle,
   description: pageDesc,
-  image: pageImage,
+  image: () => boothImages.value[0] || currentImage.value,
   originalImageSize: true,
 });
 </script>

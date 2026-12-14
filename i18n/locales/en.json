@@ -2,7 +2,8 @@
   "seo": {
     "title": "Home",
     "description": "Taiwan BronyCon is a fan event combining creation, market, and exchange, featuring vendors, venue maps, schedules, and complete event information. We invite everyone who loves ponies and creative culture to participate.",
-    "ogSiteName": "TWBC Taiwan BronyCon"
+    "ogSiteName": "TWBC Taiwan BronyCon",
+    "shareImageAlt": "The 2026 Taiwan BronyCon mascot flies past a rainbow above the purple Taipei skyline, with the event logo on the right."
   },
   "home": {
     "subtitle": "August 15, 2026",

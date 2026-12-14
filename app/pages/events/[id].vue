@@ -7,7 +7,6 @@ import {
   renderMarkdownWithAttachments,
 } from "~/utils/markdown";
 import { events, columns } from "~/data/scheduleData";
-import { toSiteImageUrl } from "~/utils/site";
 import { getVenueZoneForTrack } from "~/utils/venue";
 
 const { t, locale } = useI18n();
@@ -193,12 +192,10 @@ const pageDesc = computed(() =>
     : t("event.notFound.message"),
 );
 
-const pageImage = computed(() => toSiteImageUrl(parsed.value.images[0]?.src));
-
 usePageSeo({
   title: pageTitle,
   description: pageDesc,
-  image: pageImage,
+  image: () => parsed.value.images[0]?.src,
   originalImageSize: true,
 });
 </script>

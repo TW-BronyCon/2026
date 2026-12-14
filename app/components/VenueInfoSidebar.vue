@@ -43,7 +43,7 @@ function cleanLabel(text: string): string {
       </button>
 
       <!-- Hover/Selection Context Info -->
-      <div class="sidebar-content-wrapper">
+      <div class="sidebar-content-wrapper" data-lenis-prevent-wheel>
         <!-- 1. Selection State: Booth -->
         <template v-if="selectedBooth">
           <div class="sidebar-item-detail">

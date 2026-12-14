@@ -17,6 +17,12 @@ export default defineNuxtConfig({
     pageTransition: { name: "page", mode: "out-in" },
   },
 
+  runtimeConfig: {
+    public: {
+      siteOrigin: "",
+    },
+  },
+
   // Modules
   modules: ["@nuxtjs/i18n", "@nuxtjs/sitemap"],
   site: { url: "https://twbronycon.org", trailingSlash: true },

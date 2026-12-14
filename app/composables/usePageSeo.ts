@@ -1,19 +1,26 @@
 import { toValue, type MaybeRefOrGetter } from "vue";
-import { SITE_ORIGIN } from "~/utils/site";
+import { getShareBaseUrl, toShareImageUrl, toShareUrl } from "~/utils/site";
 
 export function usePageSeo(options: {
   title: MaybeRefOrGetter<string>;
   description: MaybeRefOrGetter<string>;
-  image?: MaybeRefOrGetter<string>;
+  image?: MaybeRefOrGetter<string | null | undefined>;
   originalImageSize?: boolean;
 }): void {
   const route = useRoute();
+  const { t } = useI18n();
+  const config = useRuntimeConfig();
+  const shareBase = getShareBaseUrl(
+    config.public.siteOrigin,
+    config.app.baseURL,
+  );
   const title = () => toValue(options.title);
   const description = () => toValue(options.description);
-  const image = () =>
-    options.image === undefined
-      ? `${SITE_ORIGIN}/img/text-logo.avif`
-      : toValue(options.image);
+  const imageSource = computed(() => toValue(options.image));
+  const image = computed(() => toShareImageUrl(shareBase, imageSource.value));
+  const imageAlt = computed(() =>
+    imageSource.value ? null : t("seo.shareImageAlt"),
+  );
 
   useSeoMeta({
     title,
@@ -23,8 +30,10 @@ export function usePageSeo(options: {
     ogDescription: description,
     twitterDescription: description,
     ogImage: image,
+    ogImageAlt: imageAlt,
     twitterImage: image,
-    ogUrl: () => `${SITE_ORIGIN}${route.path}`,
+    twitterImageAlt: imageAlt,
+    ogUrl: () => toShareUrl(shareBase, route.path),
     ...(options.originalImageSize
       ? { ogImageWidth: null, ogImageHeight: null }
       : {}),

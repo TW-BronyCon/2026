@@ -1,12 +1,23 @@
 <script setup lang="ts">
-import { SITE_ORIGIN } from "~/utils/site";
+import {
+  ARCHIVE_SITE_URL,
+  getShareBaseUrl,
+  toShareImageUrl,
+} from "~/utils/site";
+
 const { t, locale } = useI18n();
-const baseURL = useRuntimeConfig().app.baseURL;
+const config = useRuntimeConfig();
+const { baseURL } = config.app;
+const shareBase = getShareBaseUrl(config.public.siteOrigin, baseURL);
+const shareImage = toShareImageUrl(shareBase);
+
 const localeHead = useLocaleHead({ seo: true });
 useHead(() => ({
   ...localeHead.value,
   link: localeHead.value.link?.map((link) =>
-    link.href === SITE_ORIGIN ? { ...link, href: `${SITE_ORIGIN}/` } : link,
+    link.href === ARCHIVE_SITE_URL
+      ? { ...link, href: `${ARCHIVE_SITE_URL}/` }
+      : link,
   ),
 }));
 
@@ -52,16 +63,18 @@ useSeoMeta({
   description: () => t("seo.description"),
   ogSiteName: () => t("seo.ogSiteName"),
   ogType: "website",
-  ogUrl: SITE_ORIGIN,
+  ogUrl: shareBase,
   ogDescription: () => t("seo.description"),
-  ogImage: `${SITE_ORIGIN}/img/text-logo.avif`,
+  ogImage: shareImage,
+  ogImageAlt: () => t("seo.shareImageAlt"),
   ogImageWidth: 1200,
-  ogImageHeight: 1200,
+  ogImageHeight: 630,
   ogTitle: () => t("seo.ogSiteName"),
   twitterTitle: () => t("seo.ogSiteName"),
   twitterDescription: () => t("seo.description"),
   twitterCard: "summary_large_image",
-  twitterImage: `${SITE_ORIGIN}/img/text-logo.avif`,
+  twitterImage: shareImage,
+  twitterImageAlt: () => t("seo.shareImageAlt"),
 });
 </script>
 

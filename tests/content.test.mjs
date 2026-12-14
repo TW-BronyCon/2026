@@ -6,7 +6,11 @@ import {
   renderMarkdownWithAttachments,
 } from "../app/utils/markdown.ts";
 import { formatNewsDate } from "../app/utils/date.ts";
-import { SITE_ORIGIN, toSiteImageUrl } from "../app/utils/site.ts";
+import {
+  getShareBaseUrl,
+  toShareImageUrl,
+  toShareUrl,
+} from "../app/utils/site.ts";
 
 test("frontmatter preserves body, first-colon values and quote policies", () => {
   const body = "\r\nBody: exact\r\n";
@@ -89,18 +93,56 @@ test("news date uses Taipei date and preserves empty or invalid input", () => {
   assert.equal(formatNewsDate("not-a-date", "en"), "not-a-date");
 });
 
-test("site images prefix local assets and preserve absolute or data sources", () => {
-  for (const src of [undefined, null, ""]) {
-    assert.equal(toSiteImageUrl(src), `${SITE_ORIGIN}/img/text-logo.avif`);
+test("share links fall back to the production archive even for root builds", () => {
+  for (const baseURL of ["/", "/2026/"]) {
+    const shareBase = getShareBaseUrl("", baseURL);
+    assert.equal(toShareUrl(shareBase, "/"), "https://twbronycon.org/2026/");
+    assert.equal(
+      toShareUrl(shareBase, "/en/news/post_009/"),
+      "https://twbronycon.org/2026/en/news/post_009/",
+    );
+    for (const src of [undefined, null, ""]) {
+      assert.equal(
+        toShareImageUrl(shareBase, src),
+        "https://twbronycon.org/2026/img/og-2026.png",
+      );
+    }
   }
-  for (const src of ["img/poster.png", "/img/poster.png"]) {
-    assert.equal(toSiteImageUrl(src), `${SITE_ORIGIN}/img/poster.png`);
+});
+
+test("an explicit share origin uses the app base for pages and local images", () => {
+  const shareOrigin = "https://preview.example.com/";
+  for (const [baseURL, expectedBase] of [
+    ["/", "https://preview.example.com/"],
+    ["/2026", "https://preview.example.com/2026/"],
+    ["/2026/", "https://preview.example.com/2026/"],
+  ]) {
+    const shareBase = getShareBaseUrl(shareOrigin, baseURL);
+    assert.equal(toShareImageUrl(shareBase), `${expectedBase}img/og-2026.png`);
+    assert.equal(
+      toShareUrl(shareBase, "/en/mascot/"),
+      `${expectedBase}en/mascot/`,
+    );
+    for (const src of ["img/poster.png", "/img/poster.png"]) {
+      assert.equal(
+        toShareImageUrl(shareBase, src),
+        `${expectedBase}img/poster.png`,
+      );
+    }
   }
+});
+
+test("external and data images are not rebased", () => {
+  const shareBase = getShareBaseUrl("https://preview.example.com", "/2026/");
   for (const src of [
     "https://example.com/a.png",
     "http://example.com/a.png",
     "data:image/png;base64,abc",
   ]) {
-    assert.equal(toSiteImageUrl(src), src);
+    assert.equal(toShareImageUrl(shareBase, src), src);
   }
+  assert.equal(
+    toShareImageUrl(shareBase, "//example.com/a.png"),
+    "https://example.com/a.png",
+  );
 });
