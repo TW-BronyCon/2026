@@ -47,7 +47,10 @@ function scrollToFocusedEvent() {
   el.scrollIntoView({
     block: "nearest",
     inline: "nearest",
-    behavior: "smooth",
+    behavior: window.matchMedia("(prefers-reduced-motion: no-preference)")
+      .matches
+      ? "smooth"
+      : "instant",
   });
 }
 
@@ -383,6 +386,7 @@ usePageSeo({
           role="dialog"
           aria-modal="true"
           aria-labelledby="schedule-modal-title"
+          data-lenis-prevent-wheel
           @click.self="closeModal"
         >
           <div class="expo-tt-modal-box">

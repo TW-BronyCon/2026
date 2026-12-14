@@ -80,6 +80,17 @@ npm run preview
   `DISCORD_GUILD_ID` as repository Actions secrets.
   Nuxt Sitemap prerenders `/sitemap.xml` for this production base path only.
 
+Set `NUXT_PUBLIC_SITE_ORIGIN` at build time to opt in to share URLs on another
+host. Use an origin without a path, such as `https://preview.example.com`; Nuxt
+adds `NUXT_APP_BASE_URL` (`/` by default). If the origin is unset or empty, Open
+Graph page URLs and local Open Graph and Twitter images use
+`https://twbronycon.org/2026/` regardless of the app base path. Cloudflare preview
+builds can leave the variable unset to share the production archive. Canonical
+links, language alternates and the sitemap are configured separately.
+
+The default share card is `public/img/og-2026.png` (1200 × 630). Pages with
+their own share images, such as news and event posters, still use those images.
+
 The primary Cloudflare Worker uses TWBC Secrets Store to refresh the public
 crew snapshot in KV every 15 minutes. The build reads `/_build/crew.json` from
 that Worker, downloads its avatars, and prerenders the crew pages. Branch
@@ -98,13 +109,16 @@ then build and deploy with the snapshot-driven command. Verify `/crew/` and
 - `HomePage.vue` renders the two locale homepages. Their URLs do not change based
   on browser language; the footer links switch languages. The old `/home/` and
   `/en/home/` URLs redirect to their respective homepages and are not in the sitemap.
-- `usePageSeo` shares reactive page metadata and the canonical origin in `app/utils/site.ts`; call it last in page setup. Global defaults remain in `app.vue`.
+- `usePageSeo` shares reactive page metadata and resolves share URLs through `app/utils/site.ts`; call it last in page setup. Global defaults remain in `app.vue`.
 - `app/utils/markdown.ts` shares frontmatter parsing and ordered image attachments. News strips matching metadata quotes; events preserve them. Repository Markdown is trusted content.
 - `ContentAttachments` emits image selection; `ImageLightbox` owns overlay rendering and its Escape listener. Pages retain gallery state and choose Escape behavior.
 - Ticket components render typed data from `ticketData.ts`; the ticket page retains timing, pricing, modes, and hover state.
 - `useVenueViewport` owns gestures and viewport listeners; `VenueInfoSidebar` renders page-owned selection. `venueMapData.ts` supplies shared physical booth geometry.
 - `useScheduleModel` derives timetable views; keyboard navigation and modal lifecycle remain in the schedule page.
 - `PageLayout.vue` and `app/assets/css/variables.css` remain the page-wrapper and design-token authorities.
+- Lenis smooths document wheel scrolling only when reduced motion is off. Touch,
+  keyboard, anchors, and route scroll restoration stay native. Use
+  `data-lenis-prevent-wheel` on nested scrollers that must keep their own wheel behavior.
 
 ### Verification without Discord synchronization
 

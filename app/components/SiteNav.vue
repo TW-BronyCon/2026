@@ -70,6 +70,7 @@ onUnmounted(() => {
     class="top-nav"
     :class="{ open: isNavOpen }"
     :aria-label="$t('menu.navLabel')"
+    data-lenis-prevent-wheel
   >
     <NuxtLink :to="localePath('/')" @click="closeNavigation">{{
       $t("menu.home")

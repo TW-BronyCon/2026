@@ -34,6 +34,7 @@ onBeforeUnmount(() => {
         v-if="open && src"
         class="lightbox-overlay"
         :style="{ cursor: overlayCursor }"
+        data-lenis-prevent-wheel
         @click="open = false"
       >
         <button

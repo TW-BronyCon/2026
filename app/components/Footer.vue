@@ -332,6 +332,22 @@ const { currentQuote, isQuoteFadingOut } = useQuotes(
     text-align: center;
   }
 
+  .footer-lang-switcher {
+    justify-content: center;
+  }
+
+  .footer-social {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .social-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
   .footer-bottom {
     flex-direction: column-reverse;
     gap: 1.5rem;
