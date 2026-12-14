@@ -69,16 +69,19 @@ npm run build
 npm run preview
 ```
 
-### Static deployments and Discord staff
+### Static deployments
 
-- **Cloudflare development:** Workers Builds uses `npm run generate:workers`
-  with `NUXT_APP_BASE_URL` unset, then `npx wrangler deploy` on the primary
-  branch or `npx wrangler preview` on other branches. Static output is in
-  `.output/public`.
+- **Cloudflare development:** Workers Builds runs `npm run generate` with
+  `NUXT_APP_BASE_URL` unset, then `npx wrangler deploy` on the primary branch
+  or `npx wrangler preview` on other branches. The Worker serves
+  `.output/public` without a runtime script or staff data bindings.
+  During the archive rollout, `npm run generate:workers` remains a temporary
+  alias. After the archive changes land on `main`, update the **Build command**
+  under Workers & Pages → `twbc-2026-preview` → Settings → Build. Verify a
+  preview deployment using `npm run generate` before removing the alias.
 - **GitHub Pages production archive (`main`):** The workflow runs
-  `npm run generate` with base path `/2026/`. Set `DISCORD_BOT_TOKEN` and
-  `DISCORD_GUILD_ID` as repository Actions secrets.
-  Nuxt Sitemap prerenders `/sitemap.xml` for this production base path only.
+  `npm run generate` with base path `/2026/`. Nuxt Sitemap prerenders
+  `/sitemap.xml` for this production base path only.
 
 Set `NUXT_PUBLIC_SITE_ORIGIN` at build time to opt in to share URLs on another
 host. Use an origin without a path, such as `https://preview.example.com`; Nuxt
@@ -91,18 +94,19 @@ links, language alternates and the sitemap are configured separately.
 The default share card is `public/img/og-2026.png` (1200 × 630). Pages with
 their own share images, such as news and event posters, still use those images.
 
-The primary Cloudflare Worker uses TWBC Secrets Store to refresh the public
-crew snapshot in KV every 15 minutes. The build reads `/_build/crew.json` from
-that Worker, downloads its avatars, and prerenders the crew pages. Branch
-previews do not get Discord bindings. Use a bot that's in the guild and has
-Server Members Intent enabled. Roster changes appear in the next build after
-the snapshot refreshes.
+### Archived crew roster
 
-For the initial Cloudflare deployment, build once with `npm run generate`
-instead of `npm run generate:workers`. Wait for
-`https://twbc-2026-preview.twbc.workers.dev/_build/crew.json` to return a roster,
-then build and deploy with the snapshot-driven command. Verify `/crew/` and
-`/en/crew/` before disabling the old Pages builds.
+`app/content/crew.json` preserves the names, groups and ordering from the
+public [Traditional Chinese](https://twbronycon.org/2026/crew/) and
+[English](https://twbronycon.org/2026/en/crew/) crew pages as of December 15,
+2026, with VAC added to Volunteers. Existing portraits are byte-for-byte
+copies of the images served by the production archive. They are stored in
+`public/img/avatar/crew/`; VAC uses the site’s default avatar.
+
+The roster contains bilingual group names, public display names and optional
+year-local avatar paths. To correct a credit, edit the checked-in roster;
+development, builds and CI no longer sync staff data or require Discord
+credentials.
 
 ## Shared page code
 
@@ -120,19 +124,16 @@ then build and deploy with the snapshot-driven command. Verify `/crew/` and
   keyboard, anchors, and route scroll restoration stay native. Use
   `data-lenis-prevent-wheel` on nested scrollers that must keep their own wheel behavior.
 
-### Verification without Discord synchronization
-
-The `dev`, `build`, and `typecheck` npm scripts synchronize crew avatars. To work with the existing generated crew fixture without contacting Discord, use the direct Nuxt commands:
+### Verification
 
 ```bash
-./node_modules/.bin/nuxt dev --host 127.0.0.1 --port 3000
 npm test
 npm run i18n:check
-./node_modules/.bin/nuxi typecheck
-./node_modules/.bin/nuxt build
+npm run typecheck
+npm run build
 ```
 
-`npm test` uses Node's built-in test runner and Node 24 TypeScript stripping for the shared content utilities.
+`npm test` uses Node's built-in test runner and covers the archived crew roster and shared content utilities.
 
 ## Dependency updates
 
