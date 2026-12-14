@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import {
   parseMarkdownWithFrontmatter,
   renderMarkdownWithAttachments,
@@ -11,6 +11,67 @@ import {
   toShareImageUrl,
   toShareUrl,
 } from "../app/utils/site.ts";
+
+test("archived crew keeps the public credits and adds VAC as a volunteer", async () => {
+  const roster = JSON.parse(
+    await readFile(
+      new URL("../app/content/crew.json", import.meta.url),
+      "utf8",
+    ),
+  );
+  assert.deepEqual(
+    roster.map(({ groupName, members }) => [
+      groupName,
+      members.map(({ name }) => name),
+    ]),
+    [
+      [
+        { zh: "主辦團隊", en: "Organizing Team" },
+        ["jerro1105", "Needle Stitch", "Bradly"],
+      ],
+      [
+        { zh: "資訊與網頁開發", en: "IT & Web Development" },
+        ["Bradly", "欣韻"],
+      ],
+      [{ zh: "美術設計", en: "Art & Design" }, ["Acedia Lopez"]],
+      [
+        { zh: "現場志工", en: "Volunteers" },
+        [
+          "lixound",
+          "jerro1105",
+          "Needle Stitch",
+          "WAIFUサンプラー",
+          "Bradly",
+          "欣韻",
+          "曉虯",
+          "鄧暐亭",
+          "老菜",
+          "小璇",
+          "VAC",
+        ],
+      ],
+    ],
+  );
+
+  const assets = new Set(["/img/default-avatar.avif"]);
+  for (const group of roster) {
+    assert.deepEqual(Object.keys(group).sort(), ["groupName", "members"]);
+    for (const member of group.members) {
+      if (member.name === "VAC") {
+        assert.deepEqual(member, { name: "VAC" });
+      } else {
+        assert.deepEqual(Object.keys(member).sort(), ["avatar", "name"]);
+        assert.match(member.avatar, /^\/img\/avatar\/crew\/[^/]+\.png$/);
+        assets.add(member.avatar);
+      }
+    }
+  }
+  await Promise.all(
+    [...assets].map((path) =>
+      access(new URL(`../public${path}`, import.meta.url)),
+    ),
+  );
+});
 
 test("frontmatter preserves body, first-colon values and quote policies", () => {
   const body = "\r\nBody: exact\r\n";

@@ -1,20 +1,17 @@
 <script setup lang="ts">
-const assetPath = useAssetPath();
 import { computed } from "vue";
 import crewData from "~/content/crew.json";
-import generatedCrew from "~/content/.generated-crew.json";
 
+const assetPath = useAssetPath();
 const { t, locale } = useI18n();
-const isEn = computed(() => locale.value.startsWith("en"));
+const groupLocale = computed(() => (locale.value === "en" ? "en" : "zh"));
 
 definePageMeta({
   underDevelopment: false,
 });
 
 interface CrewMember {
-  name?: string;
-  nameHint?: string;
-  discordId?: string;
+  name: string;
   avatar?: string;
 }
 
@@ -23,24 +20,10 @@ interface CrewGroup {
     zh: string;
     en: string;
   };
-  roleId?: string;
   members: CrewMember[];
 }
 
-const crewGroups = computed<CrewGroup[]>(() => {
-  return (
-    (generatedCrew as unknown as CrewGroup[]) ||
-    (crewData as unknown as CrewGroup[]) ||
-    []
-  );
-});
-
-function getAvatarUrl(member: CrewMember): string {
-  if (member.avatar && member.avatar.trim() !== "") {
-    return member.avatar;
-  }
-  return "/img/default-avatar.avif";
-}
+const crewGroups: CrewGroup[] = crewData;
 
 usePageSeo({
   title: () => t("crewPage.title"),
@@ -75,11 +58,7 @@ usePageSeo({
           >
             <div class="department-header">
               <div class="header-tag">
-                <h2>
-                  {{
-                    group.groupName[isEn ? "en" : "zh"] || group.groupName.zh
-                  }}
-                </h2>
+                <h2>{{ group.groupName[groupLocale] }}</h2>
               </div>
               <div class="header-line"></div>
             </div>
@@ -93,22 +72,17 @@ usePageSeo({
               >
                 <div class="avatar-halo">
                   <img
-                    :src="assetPath(getAvatarUrl(member))"
-                    :alt="
-                      member.name ||
-                      member.nameHint ||
-                      member.discordId ||
-                      t('crewPage.memberAlt')
+                    :src="
+                      assetPath(member.avatar ?? '/img/default-avatar.avif')
                     "
+                    alt=""
                     class="avatar-image"
                     loading="lazy"
                   />
                 </div>
 
                 <div class="member-info">
-                  <span class="member-name">{{
-                    member.name || member.nameHint || member.discordId
-                  }}</span>
+                  <span class="member-name">{{ member.name }}</span>
                 </div>
               </div>
             </div>

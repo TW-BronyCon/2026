@@ -67,8 +67,6 @@ This document defines guidelines and instructions for AI agents working on the T
 ## Content Data & Crew Schema
 
 - **Crew Data (`app/content/crew.json`)**:
-  - Group records support `groupName` (`zh`, `en`), optional `roleId` (Discord Role ID to auto-populate members), and `members`.
-  - Member records support `name` (optional hint), `nameHint` (optional developer hint), `discordId` (optional), and `avatar` (optional).
-  - **Discord Syncing**: Run `npm run sync:avatars` (requires `DISCORD_BOT_TOKEN`, optional `DISCORD_GUILD_ID` for per-server Nitro avatars & server nicknames; see `.env.example`) to read `app/content/crew.json` (source input file), fetch Discord avatars, save them to `/img/avatar/discord/{discordId}.png`, and update `name` (Discord display name as source of truth) and `avatar` in the generated `app/content/.generated-crew.json` output file consumed by `app/pages/crew.vue`.
-  - **Avatar Override**: If an `avatar` field with an image path or URL is specified (or custom image path outside `/img/avatar/discord/`), it overrides `discordId`.
-  - **Fallback Avatar**: If `avatar` is not specified or not yet synced, fall back to `/img/default-avatar.avif`.
+  - The checked-in roster is the 2026 archive’s source of truth. Preserve group and member order unless correcting the public credits.
+  - Groups have `groupName` (`zh`, `en`) and `members`. Members have a public `name` and an optional `avatar` path. Do not include platform IDs.
+  - Keep portraits under `public/img/avatar/crew/` and reference them with `/img/avatar/crew/…` paths. For a member with no approved portrait, omit `avatar` to use `/img/default-avatar.avif`.

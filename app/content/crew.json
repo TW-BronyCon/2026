@@ -6,16 +6,16 @@
     },
     "members": [
       {
-        "nameHint": "Jerro",
-        "discordId": "359259774371627008"
+        "name": "jerro1105",
+        "avatar": "/img/avatar/crew/436dfc9aa62f834a.png"
       },
       {
-        "nameHint": "Needle",
-        "discordId": "376889051191574529"
+        "name": "Needle Stitch",
+        "avatar": "/img/avatar/crew/070763fa60329e59.png"
       },
       {
-        "nameHint": "Bradly",
-        "discordId": "494796055439867905"
+        "name": "Bradly",
+        "avatar": "/img/avatar/crew/c88cb14df6be4b57.png"
       }
     ]
   },
@@ -26,12 +26,12 @@
     },
     "members": [
       {
-        "nameHint": "Bradly",
-        "discordId": "494796055439867905"
+        "name": "Bradly",
+        "avatar": "/img/avatar/crew/c88cb14df6be4b57.png"
       },
       {
-        "nameHint": "Rhyme",
-        "discordId": "508952917244641280"
+        "name": "欣韻",
+        "avatar": "/img/avatar/crew/9bc6d0b199bf0cd3.png"
       }
     ]
   },
@@ -40,15 +40,62 @@
       "zh": "美術設計",
       "en": "Art & Design"
     },
-    "roleId": "1530471787668832386",
-    "members": []
+    "members": [
+      {
+        "name": "Acedia Lopez",
+        "avatar": "/img/avatar/crew/5cf052b0433a7855.png"
+      }
+    ]
   },
   {
     "groupName": {
       "zh": "現場志工",
       "en": "Volunteers"
     },
-    "roleId": "1476911570935087265",
-    "members": []
+    "members": [
+      {
+        "name": "lixound",
+        "avatar": "/img/avatar/crew/1901f1a6789e1f84.png"
+      },
+      {
+        "name": "jerro1105",
+        "avatar": "/img/avatar/crew/436dfc9aa62f834a.png"
+      },
+      {
+        "name": "Needle Stitch",
+        "avatar": "/img/avatar/crew/070763fa60329e59.png"
+      },
+      {
+        "name": "WAIFUサンプラー",
+        "avatar": "/img/avatar/crew/6600d52bb810cfa5.png"
+      },
+      {
+        "name": "Bradly",
+        "avatar": "/img/avatar/crew/c88cb14df6be4b57.png"
+      },
+      {
+        "name": "欣韻",
+        "avatar": "/img/avatar/crew/9bc6d0b199bf0cd3.png"
+      },
+      {
+        "name": "曉虯",
+        "avatar": "/img/avatar/crew/3e353b325b1a2745.png"
+      },
+      {
+        "name": "鄧暐亭",
+        "avatar": "/img/avatar/crew/d9493926d810a320.png"
+      },
+      {
+        "name": "老菜",
+        "avatar": "/img/avatar/crew/915aea0ad96b1acc.png"
+      },
+      {
+        "name": "小璇",
+        "avatar": "/img/avatar/crew/baa053852bf7d60c.png"
+      },
+      {
+        "name": "VAC"
+      }
+    ]
   }
 ]
