@@ -96,21 +96,18 @@ their own share images, such as news and event posters, still use those images.
 
 ### Archived crew roster
 
-`app/content/crew.json` preserves the names, groups and ordering from the
-public [Traditional Chinese](https://twbronycon.org/2026/crew/) and
-[English](https://twbronycon.org/2026/en/crew/) crew pages as of December 15,
-2026, with VAC added to Volunteers. It is a checked-in copy of the approved
-2026 Mane Roster export. `app/content/crew.source.json` records the repository,
-export path, full source commit and schema version. Maintainers with access to
-the private source repository can compare that pinned export against the copy.
+The crew page renders a checked-in snapshot first, including VAC’s approved
+portrait. `app/content/crew.source.json` pins the approved Mane Roster export
+used for that snapshot. After the page loads, the browser requests
+`https://crew.twbronycon.org/rosters/2026.json` and replaces the snapshot only
+if the entire response is valid. A failed request or a four-second timeout
+leaves the snapshot visible, as does browsing without JavaScript.
 
-Browsers load the versioned WebP portraits directly from
-`https://crew.twbronycon.org/avatars/`. VAC and any failed portrait use the
-site’s local default. The build does not fetch the roster or portraits and
-does not require Discord credentials.
-
-To correct a credit, coordinate a reviewed update in Mane Roster, verify any
-new portrait URLs, and update the checked-in export and source record together.
+Publish reviewed credit or portrait updates through Mane Roster. They appear
+when the crew page is next opened after the public endpoint’s cache refreshes;
+they do not require another 2026 build or a manual snapshot copy. Missing or
+failed portraits use the site’s local default. Neither the build nor the
+browser needs Discord or private-repository credentials.
 
 ## Shared page code
 

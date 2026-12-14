@@ -1,6 +1,13 @@
 <script setup lang="ts">
-import { computed, onMounted, useTemplateRef } from "vue";
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  shallowRef,
+  useTemplateRef,
+} from "vue";
 import crewData from "~/content/crew.json";
+import { type CrewGroup, fetchCrewRoster } from "~/utils/crew";
 
 const defaultAvatar = useAssetPath()("/img/default-avatar.avif");
 const avatars = useTemplateRef<HTMLImageElement[]>("avatars");
@@ -11,20 +18,8 @@ definePageMeta({
   underDevelopment: false,
 });
 
-interface CrewMember {
-  name: string;
-  avatar?: string;
-}
-
-interface CrewGroup {
-  groupName: {
-    zh: string;
-    en: string;
-  };
-  members: CrewMember[];
-}
-
-const crewGroups: CrewGroup[] = crewData;
+const crewGroups = shallowRef<CrewGroup[]>(crewData);
+let rosterRequest: AbortController | undefined;
 
 function showDefaultAvatar(image: HTMLImageElement) {
   if (image.getAttribute("src") !== defaultAvatar) image.src = defaultAvatar;
@@ -34,12 +29,26 @@ function handleAvatarError(event: Event) {
   showDefaultAvatar(event.currentTarget as HTMLImageElement);
 }
 
-onMounted(() => {
+onMounted(async () => {
   // An SSR portrait can fail before Vue attaches the error listener.
   for (const image of avatars.value ?? []) {
     if (image.complete && image.naturalWidth === 0) showDefaultAvatar(image);
   }
+
+  const request = new AbortController();
+  rosterRequest = request;
+  const timeout = setTimeout(() => request.abort(), 4_000);
+  try {
+    const roster = await fetchCrewRoster(request.signal);
+    if (roster && !request.signal.aborted) crewGroups.value = roster;
+  } finally {
+    clearTimeout(timeout);
+    request.abort();
+    rosterRequest = undefined;
+  }
 });
+
+onBeforeUnmount(() => rosterRequest?.abort());
 
 usePageSeo({
   title: () => t("crewPage.title"),

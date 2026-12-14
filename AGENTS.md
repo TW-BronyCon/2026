@@ -67,6 +67,6 @@ This document defines guidelines and instructions for AI agents working on the T
 ## Content Data & Crew Schema
 
 - **Crew Data (`app/content/crew.json`)**:
-  - Copy the approved 2026 Mane Roster export verbatim and record its full source commit in `app/content/crew.source.json`. Preserve group and member order unless correcting the public credits.
-  - Groups have `groupName` (`zh`, `en`) and `members`. Members have a public `name` and an optional `avatar` URL. Do not include platform IDs.
-  - Pass `https://crew.twbronycon.org/avatars/<digest>.webp` URLs unchanged to the browser. Use the local `/img/default-avatar.avif` for an omitted or failed portrait. Do not fetch roster data or portraits at build time.
+  - The checked-in Mane Roster snapshot is for prerendering and fallback; its source commit is in `app/content/crew.source.json`. Publish corrections through Mane Roster, not by routinely copying it again.
+  - Only the crew page fetches `https://crew.twbronycon.org/rosters/2026.json`, after hydration. Validate the complete response before replacing the snapshot. Never fetch crew data or portraits at build time.
+  - Use only bilingual group labels, public names and optional `https://crew.twbronycon.org/avatars/<digest>.webp` URLs. Pass those URLs through unchanged and use `/img/default-avatar.avif` for an omitted or failed portrait.
