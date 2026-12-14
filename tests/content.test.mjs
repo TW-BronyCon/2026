@@ -6,13 +6,14 @@ import {
   renderMarkdownWithAttachments,
 } from "../app/utils/markdown.ts";
 import { formatNewsDate } from "../app/utils/date.ts";
+import { fetchCrewRoster } from "../app/utils/crew.ts";
 import {
   getShareBaseUrl,
   toShareImageUrl,
   toShareUrl,
 } from "../app/utils/site.ts";
 
-test("archived crew keeps the public credits and adds VAC as a volunteer", async () => {
+test("the crew fallback snapshot preserves all approved credits and portraits", async () => {
   const roster = JSON.parse(
     await readFile(
       new URL("../app/content/crew.json", import.meta.url),
@@ -56,15 +57,11 @@ test("archived crew keeps the public credits and adds VAC as a volunteer", async
   for (const group of roster) {
     assert.deepEqual(Object.keys(group).sort(), ["groupName", "members"]);
     for (const member of group.members) {
-      if (member.name === "VAC") {
-        assert.deepEqual(member, { name: "VAC" });
-      } else {
-        assert.deepEqual(Object.keys(member).sort(), ["avatar", "name"]);
-        assert.match(
-          member.avatar,
-          /^https:\/\/crew\.twbronycon\.org\/avatars\/[a-f0-9]{64}\.webp$/,
-        );
-      }
+      assert.deepEqual(Object.keys(member).sort(), ["avatar", "name"]);
+      assert.match(
+        member.avatar,
+        /^https:\/\/crew\.twbronycon\.org\/avatars\/[a-f0-9]{64}\.webp$/,
+      );
     }
   }
   await access(new URL("../public/img/default-avatar.avif", import.meta.url));
@@ -84,6 +81,105 @@ test("the archived crew export records a traceable, pinned source", async () => 
     path: "exports/2026.json",
   });
   assert.match(commit, /^[a-f0-9]{40}$/);
+});
+
+const portrait = `https://crew.twbronycon.org/avatars/${"a".repeat(64)}.webp`;
+const liveGroup = { zh: "現場志工", en: "Volunteers" };
+const rosterJson = (...members) =>
+  JSON.stringify([{ groupName: liveGroup, members }]);
+const rosterResponse = (body, options) =>
+  new Response(body, {
+    headers: { "Content-Type": "application/json; charset=utf-8" },
+    ...options,
+  });
+
+test("the live roster can update a credit and omit a portrait independently of the snapshot", async (t) => {
+  let publishedName = "VAC";
+  t.mock.method(globalThis, "fetch", async () =>
+    rosterResponse(
+      rosterJson(
+        { name: publishedName, avatar: portrait },
+        { name: "No portrait" },
+      ),
+    ),
+  );
+  const { signal } = new AbortController();
+  assert.equal((await fetchCrewRoster(signal))[0].members[0].name, "VAC");
+  publishedName = "VAC (updated)";
+  assert.deepEqual(await fetchCrewRoster(signal), [
+    {
+      groupName: liveGroup,
+      members: [
+        { name: publishedName, avatar: portrait },
+        { name: "No portrait" },
+      ],
+    },
+  ]);
+});
+
+test("a bad member or invalid JSON rejects the complete live roster", async (t) => {
+  const { signal } = new AbortController();
+  let body;
+  t.mock.method(globalThis, "fetch", async () => rosterResponse(body));
+  const valid = { name: "Do not apply this partial update", avatar: portrait };
+  for (body of [
+    "not JSON",
+    "[]",
+    rosterJson(),
+    rosterJson(valid, { name: "Blank", avatar: "" }),
+    rosterJson(valid, { name: "Script", avatar: "javascript:alert(1)" }),
+    rosterJson(valid, {
+      name: "Foreign",
+      avatar: portrait.replace(".org", ".org.example.com"),
+    }),
+    rosterJson(valid, {
+      name: "Credentials",
+      avatar: portrait.replace("https://", "https://user@"),
+    }),
+    rosterJson(valid, { name: "Noncanonical", avatar: `${portrait}?v=1` }),
+    rosterJson(valid, { name: "Extra fields", roleId: "not public" }),
+    rosterJson(
+      valid,
+      JSON.parse('{"name":"Unexpected","__proto__":{"avatar":"bad"}}'),
+    ),
+    rosterJson(valid, { name: "x".repeat(121) }),
+    rosterJson(
+      valid,
+      ...Array.from({ length: 512 }, () => ({ name: "Overflow" })),
+    ),
+    JSON.stringify(
+      Array.from({ length: 33 }, () => ({
+        groupName: liveGroup,
+        members: [valid],
+      })),
+    ),
+    `${rosterJson(valid)}${" ".repeat(64 * 1024)}`,
+  ]) {
+    assert.equal(await fetchCrewRoster(signal), undefined);
+  }
+});
+
+test("unavailable, mislabeled and aborted responses do not replace the snapshot", async (t) => {
+  const { signal } = new AbortController();
+  const controller = new AbortController();
+  const body = rosterJson({ name: "Not applied" });
+  const fetchMock = t.mock.method(globalThis, "fetch", async () => {
+    throw new TypeError("Network error");
+  });
+  assert.equal(await fetchCrewRoster(signal), undefined);
+  fetchMock.mock.mockImplementation(async () =>
+    rosterResponse(body, { status: 503 }),
+  );
+  assert.equal(await fetchCrewRoster(signal), undefined);
+  fetchMock.mock.mockImplementation(async () =>
+    rosterResponse(body, { headers: { "Content-Type": "text/javascript" } }),
+  );
+  assert.equal(await fetchCrewRoster(signal), undefined);
+  fetchMock.mock.mockImplementation(async () => {
+    controller.abort();
+    return rosterResponse(body);
+  });
+  assert.equal(await fetchCrewRoster(controller.signal), undefined);
 });
 
 test("frontmatter preserves body, first-colon values and quote policies", () => {
